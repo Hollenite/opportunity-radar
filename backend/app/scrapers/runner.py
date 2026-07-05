@@ -40,15 +40,19 @@ def run_module(db: Session, module: str, source: str | None = None) -> None:
                 scrapers.append(RSSScraper(db, feed["url"], feed["source_name"]))
     elif module == "jobs":
         jobs_cfg = config.get("jobs", {})
-        if source is None:
+        if source is None or source == "greenhouse":
             for entry in jobs_cfg.get("greenhouse", []):
                 scrapers.append(GreenhouseScraper(db, entry["company"], entry["board_token"]))
+        if source is None or source == "lever":
             for entry in jobs_cfg.get("lever", []):
                 scrapers.append(LeverScraper(db, entry["company"], entry["company_slug"]))
+        if source is None or source == "ashby":
             for entry in jobs_cfg.get("ashby", []):
                 scrapers.append(AshbyScraper(db, entry["company"], entry["board_name"]))
+        if source is None or source == "workable":
             for entry in jobs_cfg.get("workable", []):
                 scrapers.append(WorkableScraper(db, entry["company"], entry["account_slug"]))
+        if source is None or source == "recruitee":
             for entry in jobs_cfg.get("recruitee", []):
                 scrapers.append(RecruiteeScraper(db, entry["company"], entry["subdomain"]))
     elif module == "hackathons":

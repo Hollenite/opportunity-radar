@@ -8,6 +8,15 @@ from app.services.hackathon_service import upsert_hackathon
 from app.services.date_parser import parse_date
 
 
+def infer_hackathon_mode(text: str) -> str:
+    t = text.lower()
+    if any(k in t for k in ("online", "digital", "virtual")):
+        return "online"
+    if "hybrid" in t:
+        return "hybrid"
+    return "offline"
+
+
 class MLHScraper(BaseScraper):
     source_name = "mlh"
     module = "hackathons"
@@ -32,13 +41,17 @@ class MLHScraper(BaseScraper):
             date_match = re.search(r"([A-Z][a-z]{2}\s+\d{1,2},?\s+\d{4})", date_text)
             if date_match:
                 start_date = parse_date(date_match.group(1))
+            location = None
+            loc_match = re.search(r"([A-Z][a-z]+(?:,\s*[A-Z]{2})?(?:,\s*[A-Za-z ]+)?)", date_text)
+            if loc_match and len(loc_match.group(1)) < 60:
+                location = loc_match.group(1)
             items.append({
                 "name": name,
                 "organizer": "MLH",
                 "url": url,
                 "source_name": self.source_name,
-                "mode": "hybrid" if "digital" in date_text.lower() else "offline",
-                "location": None,
+                "mode": infer_hackathon_mode(date_text),
+                "location": location,
                 "start_date": start_date,
                 "description": date_text[:500],
             })

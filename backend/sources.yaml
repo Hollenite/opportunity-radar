@@ -55,6 +55,22 @@ jobs:
       board_token: razorpay
     - company: Freshworks
       board_token: freshworks
+    - company: Shopify
+      board_token: shopify
+    - company: Dropbox
+      board_token: dropbox
+    - company: MongoDB
+      board_token: mongodb
+    - company: Atlassian
+      board_token: atlassian
+    - company: Zscaler
+      board_token: zscaler
+    - company: PhonePe
+      board_token: phonepe
+    - company: Swiggy
+      board_token: swiggy
+    - company: Meesho
+      board_token: meesho
   lever:
     - company: Plaid
       company_slug: plaid
@@ -64,6 +80,10 @@ jobs:
       company_slug: palantir
     - company: Canva
       company_slug: canva
+    - company: Uber
+      company_slug: uber
+    - company: Lyft
+      company_slug: lyft
   ashby:
     - company: Notion
       board_name: notion
@@ -77,6 +97,10 @@ jobs:
       board_name: linear
     - company: Deel
       board_name: deel
+    - company: Vercel
+      board_name: vercel
+    - company: Retool
+      board_name: retool
   workable:
     - company: Hotjar
       account_slug: hotjar

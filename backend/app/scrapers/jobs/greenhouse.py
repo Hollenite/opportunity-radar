@@ -2,6 +2,7 @@ from sqlalchemy.orm import Session
 
 from app.scrapers.base import BaseScraper
 from app.services.job_service import upsert_job
+from app.services.job_search import infer_employment_type, normalize_remote_type
 
 
 class GreenhouseScraper(BaseScraper):
@@ -20,13 +21,13 @@ class GreenhouseScraper(BaseScraper):
         items = []
         for job in data.get("jobs", [])[:100]:
             location = job.get("location", {}).get("name") if isinstance(job.get("location"), dict) else job.get("location")
-            remote_type = "remote" if location and "remote" in location.lower() else None
+            title = job.get("title")
             items.append({
-                "title": job.get("title"),
+                "title": title,
                 "company": self.company,
                 "location": location,
-                "remote_type": remote_type,
-                "employment_type": None,
+                "remote_type": normalize_remote_type(location),
+                "employment_type": infer_employment_type(title),
                 "source_name": self.source_name,
                 "source_url": job.get("absolute_url"),
                 "apply_url": job.get("absolute_url"),

@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from app.scrapers.base import BaseScraper
 from app.services.job_service import upsert_job
 from app.services.cleaner import clean_text
+from app.services.job_search import infer_employment_type, normalize_remote_type
 
 
 class RecruiteeScraper(BaseScraper):
@@ -21,13 +22,14 @@ class RecruiteeScraper(BaseScraper):
         items = []
         for job in data.get("offers", []):
             location = job.get("city") or job.get("country") or job.get("location")
-            remote_type = "remote" if job.get("remote") else None
+            title = job.get("title")
+            employment = job.get("employment_type_code")
             items.append({
-                "title": job.get("title"),
+                "title": title,
                 "company": self.company,
                 "location": location,
-                "remote_type": remote_type,
-                "employment_type": job.get("employment_type_code"),
+                "remote_type": normalize_remote_type(location, is_remote_flag=bool(job.get("remote"))),
+                "employment_type": infer_employment_type(title, employment),
                 "source_name": self.source_name,
                 "source_url": job.get("careers_url") or job.get("url"),
                 "apply_url": job.get("careers_apply_url") or job.get("url"),

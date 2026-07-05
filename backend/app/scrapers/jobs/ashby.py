@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.scrapers.base import BaseScraper
 from app.services.job_service import upsert_job
 from app.services.cleaner import clean_text
+from app.services.job_search import infer_employment_type, normalize_remote_type
 
 
 class AshbyScraper(BaseScraper):
@@ -31,7 +32,9 @@ class AshbyScraper(BaseScraper):
             secondary = job.get("secondaryLocations") or []
             if secondary:
                 location = f"{location}, {', '.join(secondary)}"
-            remote_type = "remote" if job.get("isRemote") else None
+            title = job.get("title")
+            employment = job.get("employmentType")
+            remote_type = normalize_remote_type(location, is_remote_flag=bool(job.get("isRemote")))
             comp = job.get("compensation") or {}
             salary = comp.get("scrapeableCompensationSalarySummary") or comp.get("compensationTierSummary")
             published = None
@@ -41,11 +44,11 @@ class AshbyScraper(BaseScraper):
                 except ValueError:
                     pass
             items.append({
-                "title": job.get("title"),
+                "title": title,
                 "company": self.company,
                 "location": location,
                 "remote_type": remote_type,
-                "employment_type": job.get("employmentType"),
+                "employment_type": infer_employment_type(title, employment),
                 "source_name": self.source_name,
                 "source_url": job.get("jobUrl"),
                 "apply_url": job.get("applyUrl") or job.get("jobUrl"),

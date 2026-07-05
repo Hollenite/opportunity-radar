@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from app.scrapers.base import BaseScraper
 from app.services.job_service import upsert_job
 from app.services.cleaner import clean_text
+from app.services.job_search import infer_employment_type, normalize_remote_type
 
 
 class LeverScraper(BaseScraper):
@@ -21,13 +22,13 @@ class LeverScraper(BaseScraper):
         for job in postings:
             location = job.get("categories", {}).get("location")
             commitment = job.get("categories", {}).get("commitment")
-            remote_type = "remote" if location and "remote" in location.lower() else None
+            title = job.get("text")
             items.append({
-                "title": job.get("text"),
+                "title": title,
                 "company": self.company,
                 "location": location,
-                "remote_type": remote_type,
-                "employment_type": commitment,
+                "remote_type": normalize_remote_type(location),
+                "employment_type": infer_employment_type(title, commitment),
                 "source_name": self.source_name,
                 "source_url": job.get("hostedUrl"),
                 "apply_url": job.get("applyUrl") or job.get("hostedUrl"),
