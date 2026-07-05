@@ -2,19 +2,35 @@
 
 Self-hosted personal intelligence dashboard for jobs, tech news, hackathons, and alerts.
 
-## Quick start
+## Quick start (Linux/macOS)
+
+```bash
+chmod +x start.sh
+./start.sh
+```
+
+One command starts **Postgres + backend in Docker**, installs frontend deps on first run (needed when moving from Windows), and launches **Next.js dev** on http://localhost:3000.
+
+```bash
+./start.sh --stop    # Shut down Docker + frontend
+./start.sh --help    # Options
+```
+
+**Windows:** use `.\start.ps1` (same flow, opens frontend in a new terminal).
+
+**Manual** (if you prefer):
 
 ```bash
 cp .env.example .env
 docker compose up -d postgres backend
-docker compose exec backend python -m app.scrapers.runner --module news
-docker compose exec backend python -m app.scrapers.runner --module jobs
-docker compose exec backend python -m app.scrapers.runner --module hackathons
-
 cd frontend && npm install && npm run dev
 ```
 
 Open http://localhost:3000 — API at http://localhost:8000/docs
+
+### Scraper controls
+
+Use the **Control** page at http://localhost:3000/admin (passphrase from `ADMIN_PASSWORD` in `.env`). Run news/jobs/hackathon scrapes and view run history from the UI — no CLI required.
 
 ## Stack
 
@@ -30,12 +46,11 @@ Open http://localhost:3000 — API at http://localhost:8000/docs
 
 ```text
 opportunity-radar/
-├── backend/           # API, scrapers, services
-│   ├── app/
-│   ├── alembic/
-│   └── sources.yaml   # Scraper source config
-├── frontend/          # Next.js dashboard
+├── start.sh           # Primary entrypoint (Linux/macOS)
+├── start.ps1          # Windows entrypoint
 ├── docker-compose.yml
+├── backend/           # API, scrapers, services
+├── frontend/          # Next.js dashboard
 ├── PROGRESS.md        # Implementation tracker
 └── .env.example
 ```
@@ -44,13 +59,13 @@ opportunity-radar/
 
 | Route | Description |
 |-------|-------------|
-| `/` | Dashboard with stats |
+| `/` | Dashboard with stats and scrape status |
 | `/news` | Tech news feed |
 | `/jobs` | Job listings with filters |
 | `/hackathons` | Upcoming hackathons |
 | `/saved` | Saved items |
 | `/alerts` | Alert rules |
-| `/admin` | Scraper run logs (password protected) |
+| `/admin` | Scraper controls and run logs |
 
 ## Scraping principles
 
