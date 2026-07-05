@@ -1,0 +1,92 @@
+import Link from "next/link";
+import { apiGet } from "@/lib/api";
+import type { Article, Hackathon, Job, Paginated, Stats } from "@/lib/types";
+import { PageHeader } from "@/components/PageHeader";
+import { StatCard } from "@/components/StatCard";
+import { Badge } from "@/components/Badge";
+import { ErrorState } from "@/components/States";
+
+export default async function HomePage() {
+  let stats: Stats | null = null;
+  let news: Paginated<Article> | null = null;
+  let jobs: Paginated<Job> | null = null;
+  let hacks: Paginated<Hackathon> | null = null;
+  let error = false;
+
+  try {
+    [stats, news, jobs, hacks] = await Promise.all([
+      apiGet<Stats>("/admin/stats"),
+      apiGet<Paginated<Article>>("/news?limit=5"),
+      apiGet<Paginated<Job>>("/jobs?limit=5"),
+      apiGet<Paginated<Hackathon>>("/hackathons?limit=5"),
+    ]);
+  } catch {
+    error = true;
+  }
+
+  if (error) {
+    return (
+      <>
+        <PageHeader title="Command Center" subtitle="System status" />
+        <ErrorState message="API OFFLINE — Start backend with docker compose up" />
+      </>
+    );
+  }
+
+  return (
+    <div className="space-y-8">
+      <PageHeader title="Command Center" subtitle="Live opportunity intelligence feed" />
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard label="Active Contracts" value={stats?.total_jobs ?? 0} accent />
+        <StatCard label="Intel Reports" value={stats?.total_articles ?? 0} />
+        <StatCard label="Field Ops" value={stats?.total_hackathons ?? 0} />
+        <StatCard label="Source Failures" value={stats?.failed_sources ?? 0} />
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <FeedSection title="Latest Intel" href="/news" items={news?.items ?? []} render={(a: Article) => (
+          <li key={a.id} className="border-b border-[var(--valorant-border)] py-2 last:border-0">
+            <a href={a.url ?? "#"} target="_blank" rel="noreferrer" className="text-sm text-white hover:text-[var(--valorant-red)]">
+              {a.title}
+            </a>
+            <div className="mt-1 flex gap-2">
+              <Badge variant="muted">{a.source_name}</Badge>
+              <Badge>{a.category}</Badge>
+            </div>
+          </li>
+        )} />
+        <FeedSection title="Open Contracts" href="/jobs" items={jobs?.items ?? []} render={(j: Job) => (
+          <li key={j.id} className="border-b border-[var(--valorant-border)] py-2 last:border-0">
+            <p className="text-sm font-medium text-white">{j.title}</p>
+            <p className="text-xs text-[var(--valorant-muted)]">{j.company} · {j.location ?? "Remote"}</p>
+          </li>
+        )} />
+        <FeedSection title="Field Operations" href="/hackathons" items={hacks?.items ?? []} render={(h: Hackathon) => (
+          <li key={h.id} className="border-b border-[var(--valorant-border)] py-2 last:border-0">
+            <p className="text-sm font-medium text-white">{h.name}</p>
+            <p className="text-xs text-[var(--valorant-muted)]">{h.organizer ?? h.mode}</p>
+          </li>
+        )} />
+      </div>
+    </div>
+  );
+}
+
+function FeedSection<T>({ title, href, items, render }: { title: string; href: string; items: T[]; render: (item: T) => React.ReactNode }) {
+  return (
+    <section className="valorant-card p-4">
+      <div className="mb-4 flex items-center justify-between">
+        <h2 className="font-valorant text-sm font-bold tracking-widest text-[var(--valorant-red)]">{title}</h2>
+        <Link href={href} className="text-xs uppercase tracking-wider text-[var(--valorant-muted)] hover:text-white">
+          View all →
+        </Link>
+      </div>
+      {items.length === 0 ? (
+        <p className="text-xs text-[var(--valorant-muted)]">No data — run scrapers</p>
+      ) : (
+        <ul>{items.map(render)}</ul>
+      )}
+    </section>
+  );
+}
