@@ -4,6 +4,7 @@ import type { Article, Hackathon, Job, Paginated, Stats } from "@/lib/types";
 import { PageHeader } from "@/components/PageHeader";
 import { StatCard } from "@/components/StatCard";
 import { Badge } from "@/components/Badge";
+import { ArticleThumbnail } from "@/components/ArticleThumbnail";
 import { ErrorState } from "@/components/States";
 
 export default async function HomePage() {
@@ -67,12 +68,17 @@ export default async function HomePage() {
       <div className="grid gap-6 lg:grid-cols-3">
         <FeedSection title="Latest News" href="/news" items={news?.items ?? []} render={(a: Article) => (
           <li key={a.id} className="border-b border-[var(--valorant-border)] py-2 last:border-0">
-            <a href={a.url ?? "#"} target="_blank" rel="noreferrer" className="text-sm text-white hover:text-[var(--valorant-red)]">
-              {a.title}
-            </a>
-            <div className="mt-1 flex gap-2">
-              <Badge variant="muted">{a.source_name}</Badge>
-              <Badge>{a.category}</Badge>
+            <div className="flex gap-3">
+              <ArticleThumbnail imageUrl={a.image_url} sourceName={a.source_name} title={a.title} />
+              <div className="min-w-0 flex-1">
+                <a href={a.url ?? "#"} target="_blank" rel="noreferrer" className="text-sm text-white hover:text-[var(--valorant-red)]">
+                  {a.title}
+                </a>
+                <div className="mt-1 flex gap-2">
+                  <Badge variant="muted">{a.source_name}</Badge>
+                  <Badge>{a.category}</Badge>
+                </div>
+              </div>
             </div>
           </li>
         )} />

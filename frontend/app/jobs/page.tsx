@@ -1,21 +1,36 @@
 import { apiGet } from "@/lib/api";
 import type { Job, Paginated } from "@/lib/types";
 import { ActionButtons } from "@/components/ActionButtons";
+import { EMPLOYMENT_OPTIONS, FilterSelect, LoadMoreLink, REMOTE_OPTIONS } from "@/components/FilterBar";
 import { PageHeader } from "@/components/PageHeader";
 import { Badge } from "@/components/Badge";
 import { EmptyState, ErrorState } from "@/components/States";
 
+const PAGE_SIZE = 50;
+
 export default async function JobsPage({
   searchParams,
 }: {
-  searchParams: { q?: string; skill?: string; company?: string; location?: string };
+  searchParams: {
+    q?: string;
+    skill?: string;
+    company?: string;
+    location?: string;
+    remote_type?: string;
+    employment_type?: string;
+    offset?: string;
+  };
 }) {
+  const offset = Math.max(0, parseInt(searchParams.offset || "0", 10) || 0);
   const params = new URLSearchParams();
   if (searchParams.q) params.set("q", searchParams.q);
   if (searchParams.skill) params.set("skill", searchParams.skill);
   if (searchParams.company) params.set("company", searchParams.company);
   if (searchParams.location) params.set("location", searchParams.location);
-  params.set("limit", "20");
+  if (searchParams.remote_type) params.set("remote_type", searchParams.remote_type);
+  if (searchParams.employment_type) params.set("employment_type", searchParams.employment_type);
+  params.set("limit", String(PAGE_SIZE));
+  params.set("offset", String(offset));
 
   let data: Paginated<Job> | null = null;
   let error = false;
@@ -25,16 +40,22 @@ export default async function JobsPage({
     error = true;
   }
 
+  const nextParams = new URLSearchParams(params);
+  nextParams.set("offset", String(offset + PAGE_SIZE));
+  const hasMore = data ? offset + data.items.length < data.total : false;
+
   return (
     <div className="space-y-6">
       <PageHeader title="Jobs" subtitle={`${data?.total ?? 0} active jobs`} />
 
-      <form className="valorant-card grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-5">
-        <input name="q" placeholder="Search" defaultValue={searchParams.q} className="valorant-input" />
+      <form className="valorant-card grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
+        <input name="q" placeholder="Search (e.g. internship)" defaultValue={searchParams.q} className="valorant-input" />
+        <FilterSelect name="remote_type" label="Remote" options={REMOTE_OPTIONS} defaultValue={searchParams.remote_type} />
+        <FilterSelect name="employment_type" label="Type" options={EMPLOYMENT_OPTIONS} defaultValue={searchParams.employment_type} />
         <input name="skill" placeholder="Skill (Python)" defaultValue={searchParams.skill} className="valorant-input" />
         <input name="company" placeholder="Company" defaultValue={searchParams.company} className="valorant-input" />
-        <input name="location" placeholder="Location (Bengaluru)" defaultValue={searchParams.location} className="valorant-input" />
-        <button type="submit" className="valorant-btn-primary">Filter</button>
+        <input name="location" placeholder="Location" defaultValue={searchParams.location} className="valorant-input" />
+        <button type="submit" className="valorant-btn-primary sm:col-span-2 lg:col-span-1">Filter</button>
       </form>
 
       {error && <ErrorState message="Failed to load jobs" />}
@@ -72,6 +93,8 @@ export default async function JobsPage({
           </article>
         ))}
       </div>
+
+      <LoadMoreLink href={`/jobs?${nextParams}`} hasMore={hasMore} />
     </div>
   );
 }

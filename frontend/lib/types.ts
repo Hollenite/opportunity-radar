@@ -16,6 +16,7 @@ export interface Article {
   category: string;
   tags: string[];
   score: number | null;
+  image_url: string | null;
 }
 
 export interface Job {
