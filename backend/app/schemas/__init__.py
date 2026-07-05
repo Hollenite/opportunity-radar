@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Generic, TypeVar
+from typing import Generic, Literal, TypeVar
 
 from pydantic import BaseModel, ConfigDict
 
@@ -143,3 +143,13 @@ class StatsResponse(BaseModel):
     total_hackathons: int
     last_scrape_at: datetime | None
     failed_sources: int
+    active_scrapes: list[str]
+
+
+class ScraperRunRequest(BaseModel):
+    module: Literal["news", "jobs", "hackathons"]
+
+
+class ScraperRunResponse(BaseModel):
+    status: str
+    module: str

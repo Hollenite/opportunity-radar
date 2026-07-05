@@ -13,10 +13,13 @@ from app.schemas import (
     JobResponse,
     PaginatedResponse,
     ScrapeRunResponse,
+    ScraperRunRequest,
+    ScraperRunResponse,
     StatsResponse,
     UserActionCreate,
     UserActionResponse,
 )
+from app.services.scraper_control import running_modules, start_module_scrape
 
 router = APIRouter()
 
@@ -41,7 +44,15 @@ def get_stats(db: Session = Depends(get_db)) -> StatsResponse:
         ) or 0,
         last_scrape_at=last_run,
         failed_sources=failed,
+        active_scrapes=running_modules(),
     )
+
+
+@router.post("/run-scraper", response_model=ScraperRunResponse, dependencies=[Depends(verify_admin)])
+def run_scraper(body: ScraperRunRequest) -> ScraperRunResponse:
+    if not start_module_scrape(body.module):
+        raise HTTPException(status_code=409, detail=f"{body.module} scrape already in progress")
+    return ScraperRunResponse(status="started", module=body.module)
 
 
 @router.get("/scrape-runs", response_model=list[ScrapeRunResponse], dependencies=[Depends(verify_admin)])
