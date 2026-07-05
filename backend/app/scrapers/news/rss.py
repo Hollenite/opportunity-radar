@@ -7,6 +7,7 @@ from app.scrapers.base import BaseScraper
 from app.services.article_service import upsert_article
 from app.services.cleaner import clean_text
 from app.services.date_parser import parse_date
+from app.services.image_extractor import extract_rss_image
 
 
 class RSSScraper(BaseScraper):
@@ -36,6 +37,7 @@ class RSSScraper(BaseScraper):
                 "author": entry.get("author"),
                 "published_at": published,
                 "summary": clean_text(entry.get("summary") or entry.get("description")),
+                "image_url": extract_rss_image(entry),
             })
         return items
 

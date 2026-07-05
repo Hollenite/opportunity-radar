@@ -38,6 +38,7 @@ class DevToScraper(BaseScraper):
                     "published_at": published,
                     "summary": clean_text(article.get("description")),
                     "tags": article.get("tag_list") or [tag],
+                    "image_url": article.get("cover_image") or article.get("social_image"),
                 })
         return items
 

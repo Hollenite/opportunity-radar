@@ -29,6 +29,7 @@ class ArticleResponse(BaseModel):
     tags: list[str]
     score: int | None
     reading_time_minutes: int | None
+    image_url: str | None
 
 
 class JobResponse(BaseModel):

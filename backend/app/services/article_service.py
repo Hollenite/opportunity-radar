@@ -34,6 +34,8 @@ def upsert_article(db: Session, data: dict) -> str:
             existing.summary = summary
         if data.get("score") is not None:
             existing.score = data.get("score")
+        if data.get("image_url"):
+            existing.image_url = data.get("image_url")
         existing.category = category
         db.commit()
         return "updated"
@@ -50,6 +52,7 @@ def upsert_article(db: Session, data: dict) -> str:
         category=category,
         tags=data.get("tags") or [],
         score=data.get("score"),
+        image_url=data.get("image_url"),
         content_hash=content_hash,
         first_seen_at=now,
         last_seen_at=now,

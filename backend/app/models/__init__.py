@@ -27,6 +27,7 @@ class Article(Base):
     score: Mapped[int | None] = mapped_column(Integer)
     reading_time_minutes: Mapped[int | None] = mapped_column(Integer)
     content_hash: Mapped[str | None] = mapped_column(Text, unique=True)
+    image_url: Mapped[str | None] = mapped_column(Text)
     duplicate_group_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
