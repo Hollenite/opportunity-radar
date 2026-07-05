@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import Job, UserAction
 from app.schemas import JobResponse, PaginatedResponse
+from app.services.job_search import apply_remote_type_filter, build_job_text_conditions
 
 router = APIRouter()
 
@@ -32,9 +33,9 @@ def list_jobs(
 ) -> PaginatedResponse[JobResponse]:
     query = select(Job).where(Job.status == status)
     if q:
-        query = query.where(
-            or_(Job.title.ilike(f"%{q}%"), Job.company.ilike(f"%{q}%"), Job.description.ilike(f"%{q}%"))
-        )
+        conditions = build_job_text_conditions(q)
+        if conditions:
+            query = query.where(or_(*conditions))
     if company:
         query = query.where(Job.company.ilike(f"%{company}%"))
     if location:
@@ -42,7 +43,7 @@ def list_jobs(
     if skill:
         query = query.where(Job.skills.any(skill))
     if remote_type:
-        query = query.where(Job.remote_type == remote_type)
+        query = apply_remote_type_filter(query, remote_type)
     if employment_type:
         query = query.where(Job.employment_type.ilike(f"%{employment_type}%"))
     if not include_hidden:

@@ -27,9 +27,16 @@ def upsert_job(db: Session, data: dict) -> str:
         existing.last_seen_at = now
         existing.missed_scrape_count = 0
         existing.status = "active"
+        existing.title = title
+        existing.location = data.get("location")
+        existing.remote_type = data.get("remote_type")
+        existing.employment_type = data.get("employment_type")
+        if data.get("date_posted"):
+            existing.date_posted = data.get("date_posted")
         existing.skills = skills
         if description:
             existing.description = description
+            existing.summary = (description[:300] + "...") if len(description) > 300 else description
         db.commit()
         return "updated"
 
