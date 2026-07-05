@@ -19,7 +19,7 @@ export function LoadingState() {
   return (
     <div className="flex items-center gap-3 p-8">
       <div className="h-3 w-3 animate-pulse rounded-full bg-[var(--valorant-red)]" />
-      <p className="font-valorant text-sm tracking-widest text-[var(--valorant-muted)]">SCANNING...</p>
+      <p className="font-valorant text-sm tracking-widest text-[var(--valorant-muted)]">Loading…</p>
     </div>
   );
 }

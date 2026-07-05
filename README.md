@@ -30,7 +30,7 @@ Open http://localhost:3000 — API at http://localhost:8000/docs
 
 ### Scraper controls
 
-Use the **Control** page at http://localhost:3000/admin (passphrase from `ADMIN_PASSWORD` in `.env`). Run news/jobs/hackathon scrapes and view run history from the UI — no CLI required.
+Use the **Admin** page at http://localhost:3000/admin (passphrase from `ADMIN_PASSWORD` in `.env`). Run news/jobs/hackathon scrapes and view run history from the UI — no CLI required.
 
 ## Stack
 

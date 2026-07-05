@@ -27,7 +27,7 @@ export default async function JobsPage({
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Contracts" subtitle={`${data?.total ?? 0} active positions`} />
+      <PageHeader title="Jobs" subtitle={`${data?.total ?? 0} active jobs`} />
 
       <form className="valorant-card grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-5">
         <input name="q" placeholder="Search" defaultValue={searchParams.q} className="valorant-input" />
@@ -37,8 +37,8 @@ export default async function JobsPage({
         <button type="submit" className="valorant-btn-primary">Filter</button>
       </form>
 
-      {error && <ErrorState message="Failed to load contracts" />}
-      {!error && data?.items.length === 0 && <EmptyState message="NO CONTRACTS — Run jobs scraper" />}
+      {error && <ErrorState message="Failed to load jobs" />}
+      {!error && data?.items.length === 0 && <EmptyState message="No jobs — run jobs scraper" />}
 
       <div className="grid gap-4">
         {data?.items.map((j) => (

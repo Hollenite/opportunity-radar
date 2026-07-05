@@ -4,13 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const links = [
-  { href: "/", label: "Command" },
-  { href: "/news", label: "Intel" },
-  { href: "/jobs", label: "Contracts" },
-  { href: "/hackathons", label: "Ops" },
-  { href: "/saved", label: "Vault" },
-  { href: "/alerts", label: "Comms" },
-  { href: "/admin", label: "Control" },
+  { href: "/", label: "Dashboard" },
+  { href: "/news", label: "News" },
+  { href: "/jobs", label: "Jobs" },
+  { href: "/hackathons", label: "Hackathons" },
+  { href: "/saved", label: "Saved" },
+  { href: "/alerts", label: "Alerts" },
+  { href: "/admin", label: "Admin" },
 ];
 
 export default function Navbar() {
@@ -28,7 +28,7 @@ export default function Navbar() {
           </div>
           <div>
             <p className="font-valorant text-lg font-bold leading-none tracking-widest text-white">RADAR</p>
-            <p className="text-[10px] uppercase tracking-[0.3em] text-[var(--valorant-muted)]">Opportunity Intel</p>
+            <p className="text-[10px] uppercase tracking-[0.3em] text-[var(--valorant-muted)]">Opportunity Radar</p>
           </div>
         </Link>
         <nav className="flex flex-wrap gap-1">

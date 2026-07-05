@@ -27,20 +27,20 @@ export default async function HomePage() {
   if (error) {
     return (
       <>
-        <PageHeader title="Command Center" subtitle="System status" />
-        <ErrorState message="API OFFLINE — Start backend with docker compose up" />
+        <PageHeader title="Dashboard" subtitle="System status" />
+        <ErrorState message="API unavailable — start backend with ./start.sh" />
       </>
     );
   }
 
   return (
     <div className="space-y-8">
-      <PageHeader title="Command Center" subtitle="Live opportunity intelligence feed" />
+      <PageHeader title="Dashboard" subtitle="Jobs, news, and hackathons at a glance" />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Active Contracts" value={stats?.total_jobs ?? 0} accent />
-        <StatCard label="Intel Reports" value={stats?.total_articles ?? 0} />
-        <StatCard label="Field Ops" value={stats?.total_hackathons ?? 0} />
+        <StatCard label="Jobs" value={stats?.total_jobs ?? 0} accent />
+        <StatCard label="Articles" value={stats?.total_articles ?? 0} />
+        <StatCard label="Hackathons" value={stats?.total_hackathons ?? 0} />
         <StatCard label="Source Failures" value={stats?.failed_sources ?? 0} />
       </div>
 
@@ -60,12 +60,12 @@ export default async function HomePage() {
           href="/admin"
           className="valorant-btn border border-[var(--valorant-border)] px-3 py-1.5 text-xs uppercase tracking-wider text-[var(--valorant-red)] hover:border-[var(--valorant-red)]"
         >
-          Scraper control →
+          Admin →
         </Link>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <FeedSection title="Latest Intel" href="/news" items={news?.items ?? []} render={(a: Article) => (
+        <FeedSection title="Latest News" href="/news" items={news?.items ?? []} render={(a: Article) => (
           <li key={a.id} className="border-b border-[var(--valorant-border)] py-2 last:border-0">
             <a href={a.url ?? "#"} target="_blank" rel="noreferrer" className="text-sm text-white hover:text-[var(--valorant-red)]">
               {a.title}
@@ -76,13 +76,13 @@ export default async function HomePage() {
             </div>
           </li>
         )} />
-        <FeedSection title="Open Contracts" href="/jobs" items={jobs?.items ?? []} render={(j: Job) => (
+        <FeedSection title="Latest Jobs" href="/jobs" items={jobs?.items ?? []} render={(j: Job) => (
           <li key={j.id} className="border-b border-[var(--valorant-border)] py-2 last:border-0">
             <p className="text-sm font-medium text-white">{j.title}</p>
             <p className="text-xs text-[var(--valorant-muted)]">{j.company} · {j.location ?? "Remote"}</p>
           </li>
         )} />
-        <FeedSection title="Field Operations" href="/hackathons" items={hacks?.items ?? []} render={(h: Hackathon) => (
+        <FeedSection title="Hackathons" href="/hackathons" items={hacks?.items ?? []} render={(h: Hackathon) => (
           <li key={h.id} className="border-b border-[var(--valorant-border)] py-2 last:border-0">
             <p className="text-sm font-medium text-white">{h.name}</p>
             <p className="text-xs text-[var(--valorant-muted)]">{h.organizer ?? h.mode}</p>

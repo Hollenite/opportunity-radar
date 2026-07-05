@@ -15,9 +15,9 @@ export default async function SavedPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Vault" subtitle="Saved opportunities" />
-      {error && <ErrorState message="Failed to load vault" />}
-      {actions.length === 0 && !error && <EmptyState message="VAULT EMPTY" />}
+      <PageHeader title="Saved" subtitle="Saved opportunities" />
+      {error && <ErrorState message="Failed to load saved items" />}
+      {actions.length === 0 && !error && <EmptyState message="No saved items yet" />}
       <div className="grid gap-3">
         {actions.map((a) => (
           <div key={a.id} className="valorant-card flex items-center justify-between p-4">

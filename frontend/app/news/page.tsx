@@ -25,16 +25,16 @@ export default async function NewsPage({
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Intel Feed" subtitle={`${data?.total ?? 0} reports in database`} />
+      <PageHeader title="News" subtitle={`${data?.total ?? 0} articles in database`} />
 
       <form className="valorant-card flex flex-wrap gap-3 p-4">
-        <input name="q" placeholder="Search intel..." defaultValue={searchParams.q} className="valorant-input max-w-xs" />
+        <input name="q" placeholder="Search news..." defaultValue={searchParams.q} className="valorant-input max-w-xs" />
         <input name="category" placeholder="Category" defaultValue={searchParams.category} className="valorant-input max-w-xs" />
-        <button type="submit" className="valorant-btn-primary">Scan</button>
+        <button type="submit" className="valorant-btn-primary">Search</button>
       </form>
 
-      {error && <ErrorState message="Failed to load intel feed" />}
-      {!error && data?.items.length === 0 && <EmptyState message="NO INTEL — Run news scraper" />}
+      {error && <ErrorState message="Failed to load news" />}
+      {!error && data?.items.length === 0 && <EmptyState message="No articles — run news scraper" />}
 
       <div className="grid gap-4">
         {data?.items.map((a) => (

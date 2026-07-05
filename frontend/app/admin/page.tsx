@@ -8,9 +8,9 @@ import { Badge } from "@/components/Badge";
 import { ErrorState } from "@/components/States";
 
 const MODULES = [
-  { id: "news", label: "Intel", hint: "RSS, HN, Dev.to" },
-  { id: "jobs", label: "Contracts", hint: "Greenhouse, Lever, Ashby…" },
-  { id: "hackathons", label: "Field Ops", hint: "Curated + MLH" },
+  { id: "news", label: "News", hint: "RSS, HN, Dev.to" },
+  { id: "jobs", label: "Jobs", hint: "Greenhouse, Lever, Ashby…" },
+  { id: "hackathons", label: "Hackathons", hint: "Curated + MLH" },
 ] as const;
 
 export default function AdminPage() {
@@ -34,7 +34,7 @@ export default function AdminPage() {
       setRuns(await res.json());
       setError("");
     } catch {
-      setError("ACCESS DENIED — Invalid credentials");
+      setError("Invalid admin password");
       setRuns([]);
     }
   }, [authed, password]);
@@ -93,7 +93,7 @@ export default function AdminPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Control" subtitle="Scraper operations and run history" />
+      <PageHeader title="Admin" subtitle="Scraper operations and run history" />
 
       <div className="valorant-card p-4">
         <label className="mb-2 block text-xs uppercase tracking-widest text-[var(--valorant-muted)]">

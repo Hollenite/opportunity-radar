@@ -3,8 +3,8 @@ import Navbar from "@/components/Navbar";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "RADAR // Opportunity Intel",
-  description: "Tactical dashboard for jobs, news, and hackathons",
+  title: "Opportunity Radar",
+  description: "Dashboard for jobs, news, and hackathons",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

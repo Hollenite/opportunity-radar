@@ -16,10 +16,10 @@ export default async function HackathonsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Field Ops" subtitle={`${data?.total ?? 0} upcoming operations`} />
+      <PageHeader title="Hackathons" subtitle={`${data?.total ?? 0} upcoming hackathons`} />
 
-      {error && <ErrorState message="Failed to load field ops" />}
-      {!error && data?.items.length === 0 && <EmptyState message="NO OPS — Run hackathons scraper" />}
+      {error && <ErrorState message="Failed to load hackathons" />}
+      {!error && data?.items.length === 0 && <EmptyState message="No hackathons — run hackathons scraper" />}
 
       <div className="grid gap-4 md:grid-cols-2">
         {data?.items.map((h) => (

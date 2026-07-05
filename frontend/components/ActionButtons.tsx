@@ -20,14 +20,14 @@ export function ActionButtons({
   return (
     <div className="mt-3 flex flex-wrap gap-2">
       <button onClick={() => save("saved")} className="valorant-btn-primary text-xs">
-        Vault
+        Save
       </button>
       <button onClick={() => save("hidden")} className="valorant-btn-ghost text-xs">
         Dismiss
       </button>
       {itemType === "job" && (
         <button onClick={() => save("applied")} className="valorant-btn-ghost border-green-600/50 text-green-400 text-xs hover:border-green-400">
-          Deployed
+          Applied
         </button>
       )}
     </div>

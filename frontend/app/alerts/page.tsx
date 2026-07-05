@@ -32,19 +32,19 @@ export default function AlertsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Comms" subtitle="Alert rules — Telegram delivery" />
+      <PageHeader title="Alerts" subtitle="Alert rules — Telegram delivery" />
 
       <div className="valorant-card space-y-3 p-5">
-        <p className="font-valorant text-xs tracking-widest text-[var(--valorant-red)]">NEW RULE</p>
+        <p className="font-valorant text-xs tracking-widest text-[var(--valorant-red)]">NEW ALERT</p>
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Rule name" className="valorant-input" />
         <input value={keyword} onChange={(e) => setKeyword(e.target.value)} placeholder="Keyword (python internship)" className="valorant-input" />
         <select value={module} onChange={(e) => setModule(e.target.value)} className="valorant-input">
-          <option value="jobs">Contracts</option>
-          <option value="news">Intel</option>
-          <option value="hackathons">Field Ops</option>
+          <option value="jobs">Jobs</option>
+          <option value="news">News</option>
+          <option value="hackathons">Hackathons</option>
           <option value="all">All</option>
         </select>
-        <button onClick={create} className="valorant-btn-primary">Deploy Rule</button>
+        <button onClick={create} className="valorant-btn-primary">Create alert</button>
       </div>
 
       <div className="grid gap-3">
