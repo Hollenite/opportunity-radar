@@ -44,6 +44,26 @@ export default async function HomePage() {
         <StatCard label="Source Failures" value={stats?.failed_sources ?? 0} />
       </div>
 
+      <div className="valorant-card flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
+        <div className="text-[var(--valorant-muted)]">
+          Last scrape:{" "}
+          <span className="text-white">
+            {stats?.last_scrape_at ? new Date(stats.last_scrape_at).toLocaleString() : "Never"}
+          </span>
+          {(stats?.active_scrapes?.length ?? 0) > 0 && (
+            <span className="ml-3 text-[var(--valorant-cyan)]">
+              Running: {stats!.active_scrapes.join(", ")}
+            </span>
+          )}
+        </div>
+        <Link
+          href="/admin"
+          className="valorant-btn border border-[var(--valorant-border)] px-3 py-1.5 text-xs uppercase tracking-wider text-[var(--valorant-red)] hover:border-[var(--valorant-red)]"
+        >
+          Scraper control →
+        </Link>
+      </div>
+
       <div className="grid gap-6 lg:grid-cols-3">
         <FeedSection title="Latest Intel" href="/news" items={news?.items ?? []} render={(a: Article) => (
           <li key={a.id} className="border-b border-[var(--valorant-border)] py-2 last:border-0">

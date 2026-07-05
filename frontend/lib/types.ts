@@ -54,6 +54,7 @@ export interface Stats {
   total_hackathons: number;
   last_scrape_at: string | null;
   failed_sources: number;
+  active_scrapes: string[];
 }
 
 export interface UserAction {
