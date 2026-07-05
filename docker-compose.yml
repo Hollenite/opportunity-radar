@@ -14,6 +14,8 @@
       interval: 5s
       timeout: 5s
       retries: 5
+    networks:
+      - radar
 
   backend:
     build: ./backend
@@ -28,8 +30,20 @@
         condition: service_healthy
     volumes:
       - ./backend:/app
-    command: >
-      sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+    networks:
+      - radar
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          'python -c "import urllib.request; urllib.request.urlopen(''http://localhost:8000/api/v1/health'')"',
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 40s
+    command: ["sh", "/app/docker-entrypoint.sh"]
 
   worker:
     build: ./backend
@@ -44,8 +58,9 @@
       - ./backend:/app
     profiles:
       - full
-    command: >
-      sh -c "alembic upgrade head && tail -f /dev/null"
+    networks:
+      - radar
+    command: ["sh", "/app/worker-entrypoint.sh"]
 
   frontend:
     build: ./frontend
@@ -54,12 +69,19 @@
     environment:
       NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
     profiles:
       - full
     volumes:
       - ./frontend:/app
       - /app/node_modules
+    networks:
+      - radar
+
+networks:
+  radar:
+    driver: bridge
 
 volumes:
   postgres_data:

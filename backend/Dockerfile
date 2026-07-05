@@ -10,6 +10,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
+RUN chmod +x docker-entrypoint.sh worker-entrypoint.sh
 
 ENV PYTHONPATH=/app
 ENV API_HOST=0.0.0.0

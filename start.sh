@@ -13,8 +13,6 @@ FRONTEND_PID="$STATE_DIR/frontend.pid"
 FRONTEND_LOG="$STATE_DIR/frontend.log"
 FRONTEND_ENV="$ROOT/frontend/.env.local"
 
-# --- helpers ---
-
 step()  { echo ""; echo ">> $*"; }
 ok()    { echo "   OK: $*"; }
 warn()  { echo "   WARN: $*"; }
@@ -46,14 +44,65 @@ port_in_use() {
   (echo >/dev/tcp/127.0.0.1/"$port") 2>/dev/null
 }
 
+container_state() {
+  docker compose ps "$1" --format '{{.State}}' 2>/dev/null || true
+}
+
+show_backend_logs() {
+  echo "" >&2
+  echo "   --- backend logs (last 30 lines) ---" >&2
+  docker compose logs backend --tail 30 >&2 || true
+  echo "   ------------------------------------" >&2
+}
+
+wait_backend() {
+  step "Waiting for backend (http://localhost:8000/api/v1/health)"
+  local attempt=1
+  local max=45
+  while [ "$attempt" -le "$max" ]; do
+    if curl -sf http://localhost:8000/api/v1/health >/dev/null 2>&1; then
+      ok "Backend healthy"
+      return 0
+    fi
+
+    local state
+    state=$(container_state backend)
+    case "$state" in
+      exited|dead)
+        show_backend_logs
+        die "Backend container crashed — see logs above"
+        ;;
+      restarting)
+        printf "."
+        ;;
+      *)
+        if [ $((attempt % 5)) -eq 0 ]; then
+          printf " [%ss]" "$((attempt * 2))"
+        else
+          printf "."
+        fi
+        ;;
+    esac
+
+    attempt=$((attempt + 1))
+    sleep 2
+  done
+
+  echo ""
+  show_backend_logs
+  die "Backend not healthy after $((max * 2))s — is Docker running? Try: docker compose logs backend"
+}
+
 wait_url() {
   local url="$1" label="$2" max="${3:-60}"
   step "Waiting for $label"
-  for _ in $(seq 1 "$max"); do
+  local attempt=1
+  while [ "$attempt" -le "$max" ]; do
     if curl -sf "$url" >/dev/null 2>&1; then
       ok "$label ready"
       return 0
     fi
+    attempt=$((attempt + 1))
     sleep 2
   done
   die "$label did not become ready ($url)"
@@ -65,7 +114,6 @@ ensure_env() {
     cp .env.example .env
     ok "Created .env (edit ADMIN_PASSWORD before using /admin)"
   fi
-  # Next.js only reads env files inside frontend/
   if grep -q '^NEXT_PUBLIC_API_URL=' .env 2>/dev/null; then
     grep '^NEXT_PUBLIC_API_URL=' .env > "$FRONTEND_ENV"
   elif [[ ! -f "$FRONTEND_ENV" ]]; then
@@ -80,15 +128,21 @@ ensure_docker() {
 
 start_docker() {
   step "Starting Postgres + backend (Docker)"
+  # Recreate backend if a previous run left it in a crashed state
+  local state
+  state=$(container_state backend)
+  if [ "$state" = "exited" ] || [ "$state" = "dead" ]; then
+    warn "Removing crashed backend container"
+    docker compose rm -f backend >/dev/null 2>&1 || true
+  fi
   docker compose up -d --build postgres backend
-  ok "Docker services up"
+  ok "Docker services starting"
 }
 
 frontend_needs_install() {
   [[ ! -d frontend/node_modules ]] && return 0
-  # node_modules copied from another OS won't have Linux SWC binaries
   local swc
-  swc=$(find frontend/node_modules/@next -maxdepth 2 -name 'swc-linux-*' 2>/dev/null | head -1)
+  swc=$(find frontend/node_modules/@next -maxdepth 2 -name 'swc-linux-*' -o -name 'swc-darwin-*' 2>/dev/null | head -1)
   [[ -z "$swc" ]]
 }
 
@@ -100,12 +154,12 @@ start_frontend() {
       ok "Frontend already running on http://localhost:3000"
       return 0
     fi
-    die "Port 3000 is in use but not responding — free the port or stop the other process"
+    die "Port 3000 is in use but not responding — free the port or run ./start.sh --stop"
   fi
 
   step "Preparing frontend"
   if frontend_needs_install; then
-    warn "Installing frontend dependencies (required on first Linux run)"
+    warn "Installing frontend dependencies (required on first run or after OS change)"
     (cd frontend && npm install)
   else
     ok "Frontend dependencies OK"
@@ -138,9 +192,6 @@ stop_frontend() {
     fi
     rm -f "$FRONTEND_PID"
   fi
-  if port_in_use 3000; then
-    warn "Port 3000 still in use — stop the process manually if needed"
-  fi
 }
 
 stop_all() {
@@ -167,8 +218,6 @@ print_summary() {
   echo ""
 }
 
-# --- main ---
-
 case "${1:-}" in
   -h|--help) show_help; exit 0 ;;
   --stop)    stop_all; exit 0 ;;
@@ -183,9 +232,8 @@ echo ""
 ensure_env
 ensure_docker
 start_docker
-wait_url "http://localhost:8000/api/v1/health" "backend" 90
+wait_backend
 start_frontend
 print_summary
 
-# Keep script attached so Ctrl+C in foreground terminals is obvious; frontend runs in background.
 echo "Press Ctrl+C to exit this script (frontend keeps running). Use ./start.sh --stop to shut down."
