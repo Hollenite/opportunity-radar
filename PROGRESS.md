@@ -5,7 +5,8 @@
 **Project root:** `C:\Users\Ariyan\opportunity-radar`  
 **Started:** 2026-07-05  
 **Last updated:** 2026-07-05  
-**Current milestone:** M8 — Deployment (complete for MVP)
+**GitHub:** https://github.com/Hollenite/opportunity-radar  
+**Current milestone:** M8 — Complete (Valorant UI + expanded scrapers)
 
 ---
 
